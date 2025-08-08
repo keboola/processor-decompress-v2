@@ -6,7 +6,7 @@ from keboola.component.base import ComponentBase
 from keboola.component.exceptions import UserException
 
 from decompress import Decompressor
-from configuration import UnzipConfiguration, DecompressConfiguration
+from configuration import Configuration
 
 
 class Component(ComponentBase):
@@ -22,42 +22,13 @@ class Component(ComponentBase):
 
     def __init__(self):
         super().__init__()
-
-        # Sets parameters based on component ID (kds-team.processor-unzip/keboola.processor-decompress)
-        if self.environment_variables.component_id == "kds-team.processor-unzip":
-            self.params = UnzipConfiguration(**self.configuration.parameters)
-
-            # Indicator for decompress class
-            self.is_unzip = True
-
-            # Parameters for unzip processor
-            self.password = self.params.password_7z if hasattr(self.params, "password_7z") else None
-            self.to_folder = self.params.extract_to_folder if hasattr(self.params, "extract_to_folder") else False
-
-            # Initialize parameters that are not used in unzip processor
-            self.graceful = None
-            self.compression_type = None
-            self.zlib_window_size = None
-
-            # Varibles for enabling default unzip behavior
-            self.remove_ext = True
-
-        else:
-            self.params = DecompressConfiguration(**self.configuration.parameters)
-
-            self.is_unzip = False
-
-            # Parameters for decompress processor
-            self.graceful = self.params.graceful if hasattr(self.params, "graceful") else False
-            self.compression_type = self.params.compression_type if hasattr(self.params, "compression_type") else None
-            self.zlib_window_size = self.params.zlib_window_size if hasattr(self.params, "zlib_window_size") else None
-
-            # Initialize parameters that are not used in decompress processor
-            self.password = None
-
-            # Varibles for enabling default decompress behavior
-            self.remove_ext = False
-            self.to_folder = True
+        self.params = Configuration(**self.configuration.parameters)
+        self.graceful = self.params.graceful if self.params.graceful else False
+        self.compression_type = self.params.compression_type if self.params.compression_type else None
+        self.zlib_window_size = self.params.zlib_window_size if self.params.zlib_window_size else None
+        self.password = self.params.password_7z if self.params.password_7z else None
+        self.remove_ext = self.params.remove_extension if self.params.remove_extension else False
+        self.to_folder = self.params.to_folder if self.params.to_folder else True
 
     def run(self):
         """
@@ -68,8 +39,7 @@ class Component(ComponentBase):
         d = Decompressor(
             password=self.password,
             graceful=self.graceful,
-            zlib_window_size=self.zlib_window_size,
-            is_unzip=self.is_unzip,
+            zlib_window_size=self.zlib_window_size
         )
         try:
             for file in self._get_in_files():

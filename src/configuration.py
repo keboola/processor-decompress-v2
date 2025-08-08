@@ -9,6 +9,13 @@ class ConfigurationException(Exception):
 
 class Configuration(BaseModel):
     debug: bool = Field(title="Debug mode", default=False)
+    graceful: bool = Field(title="Graceful mode", default=False)
+    compression_type: str = Field(title="Compression type", default=None)
+    zlib_window_size: int = Field(title="Zlib window size", default=None)
+    extract_to_folder: bool = Field(title="Extract to folder", default=False)
+    password_7z: str = Field(title="7z Password", default=None)
+    remove_extension: bool = Field(title="Remove extension", default=False)
+    to_folder: bool = Field(title="Extract to folder", default=True)
 
     def __init__(self, **data):
         try:
@@ -19,17 +26,6 @@ class Configuration(BaseModel):
 
         if self.debug:
             logging.debug("Component will run in Debug mode")
-
-
-class UnzipConfiguration(Configuration):
-    extract_to_folder: bool = Field(title="Extract to folder", default=False)
-    password_7z: str = Field(title="7z Password", default=None)
-
-
-class DecompressConfiguration(Configuration):
-    graceful: bool = Field(title="Graceful mode", default=False)
-    compression_type: str = Field(title="Compression type", default=None)
-    zlib_window_size: int = Field(title="Zlib window size", default=None)
 
     @field_validator("zlib_window_size")
     def validate_zlib_window_size(cls, v):

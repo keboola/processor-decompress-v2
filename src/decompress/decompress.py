@@ -119,7 +119,6 @@ class Decompressor:
         self.password = kwargs.get("password")
         self.graceful = kwargs.get("graceful")
         self.zlib_window_size = kwargs.get("zlib_window_size")
-        self.is_unzip = kwargs.get("is_unzip")
 
         # Safely register formats - handle already registered formats
         try:
@@ -228,10 +227,7 @@ class Decompressor:
             else:
                 raise UserException(error_message)
         else:
-            if self.is_unzip:
-                logging.warning(warning_message)
-            else:
-                raise UserException(error_message)
+            raise UserException(error_message)
 
     @staticmethod
     def unregister_formats() -> None:
