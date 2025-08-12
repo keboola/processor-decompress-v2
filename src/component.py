@@ -66,14 +66,13 @@ class Component(ComponentBase):
     def _get_out_path(self, filepath: str, extract_to_folder: bool, remove_ext: bool) -> str:
         relative_dir = os.path.dirname(filepath).replace(self.files_in_path, "").lstrip("/").lstrip("\\")
         filename = os.path.basename(filepath)
+        out_path = os.path.join(self.files_out_path, relative_dir)
 
         if remove_ext:
             filename = filename.split(".")[0]
 
         if extract_to_folder is True:
             out_path = os.path.join(self.files_out_path, relative_dir, filename)
-        else:
-            out_path = os.path.join(self.files_out_path, relative_dir)
 
         return out_path
 

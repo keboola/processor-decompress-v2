@@ -197,6 +197,7 @@ class Decompressor:
 
     def _handle_decompression_error(self, file_path: str, error: Exception) -> None:
         """Handle decompression errors based on graceful setting"""
+        warning_message = f"Unpacking of {file_path} ended with error: {error} \nContinuing..."
         error_message = (
             f"Unpacking of {file_path} ended with error: {error} "
             "\nIf you want to continue with processors run on failure, "
@@ -205,7 +206,7 @@ class Decompressor:
 
         if self.graceful is not None:
             if self.graceful:
-                logging.warning(f"Unpacking of {file_path} ended with error: {error} \nContinuing...")
+                logging.warning(warning_message)
             else:
                 raise UserException(error_message)
         else:

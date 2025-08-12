@@ -45,4 +45,4 @@ Processor is doing it automatically but if this parameter is setuped, the proces
 Default is 15 for zlib and -15 deflate.
 - **password_7z** - string with password for 7z archives. Default is None
 - **remove_ext** - when extract_to_folder is selected, by this parameter you can select if the file extesion
- will be part of the folder name in the output. Default is True
+ will be part of the folder name in the output. Default is False
