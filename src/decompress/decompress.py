@@ -27,7 +27,7 @@ SUPPORTED_FORMATS = [
 
 
 # gzip
-def gunzip(gz_file_path, extract_dir) -> None:
+def gunzip(gz_file_path: str, extract_dir: str) -> None:
     """gunzip the given gzipped file"""
 
     base_filename = os.path.split(gz_file_path)[-1]
@@ -49,7 +49,7 @@ def unpack_7zarchive(archive_path: str, extract_dir: str, password: str = None) 
 
 
 # snappy
-def unpack_snappy(snappy_file_path, extract_dir) -> None:
+def unpack_snappy(snappy_file_path: str, extract_dir: str) -> None:
     """Decompress snappy compressed file with format detection"""
     base_filename = os.path.split(snappy_file_path)[-1]
     out_filename = re.sub(r"\.snappy$", "", base_filename, flags=re.IGNORECASE)
@@ -75,14 +75,14 @@ def unpack_snappy(snappy_file_path, extract_dir) -> None:
 
 
 # zlib/deflate
-def _detect_zlib_wrapper(data: bytes):
+def _detect_zlib_wrapper(data: bytes) -> str:
     if data.startswith(b"\x78"):
         return "zlib"
     else:
         return "deflate"
 
 
-def _get_wbits(wrapper: str):
+def _get_wbits(wrapper: str) -> int:
     if wrapper == "zlib":
         return zlib.MAX_WBITS  # 15
     elif wrapper == "deflate":
@@ -91,7 +91,7 @@ def _get_wbits(wrapper: str):
         raise ValueError("Failed to set wbits value: Unknown archive type")
 
 
-def unpack_zlib_generic(file_path, extract_dir, inp_wbits: int = None) -> None:
+def unpack_zlib_generic(file_path: str, extract_dir: str, inp_wbits: int = None) -> None:
     """Generic function to decompress zlib/deflate compressed files"""
     base_filename = os.path.split(file_path)[-1]
     if file_path.lower().endswith(".zlib"):

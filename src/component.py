@@ -23,14 +23,18 @@ class Component(ComponentBase):
     def __init__(self):
         super().__init__()
         self.params = Configuration(**self.configuration.parameters)
-        self.graceful = self.params.graceful if self.params.graceful else False
-        self.compression_type = self.params.compression_type if self.params.compression_type else None
-        self.zlib_window_size = self.params.zlib_window_size if self.params.zlib_window_size else None
-        self.password = self.params.password_7z if self.params.password_7z else None
-        self.remove_ext = self.params.remove_extension if self.params.remove_extension else False
-        self.to_folder = self.params.to_folder if self.params.to_folder else True
+        self.graceful: bool = self.params.graceful if self.params.graceful is not None else False
+        self.compression_type: str = self.params.compression_type if self.params.compression_type else None
+        self.zlib_window_size: str = self.params.zlib_window_size if self.params.zlib_window_size else None
+        self.password: str = self.params.password_7z if self.params.password_7z else None
+        self.remove_ext: bool = self.params.remove_extension if self.params.remove_extension is not None else False
+        self.extract_to_folder: bool = (
+            self.params.extract_to_folder
+            if self.params.extract_to_folder is not None
+            else True
+        )
 
-    def run(self):
+    def run(self) -> None:
         """
         Main execution code
         """
@@ -43,7 +47,7 @@ class Component(ComponentBase):
         )
         try:
             for file in self._get_in_files():
-                file_out_path = self._get_out_path(file, self.to_folder, self.remove_ext)
+                file_out_path = self._get_out_path(file, self.extract_to_folder, self.remove_ext)
 
                 if file.lower().endswith(".manifest"):
                     continue
@@ -59,21 +63,19 @@ class Component(ComponentBase):
         files = glob.glob(os.path.join(self.files_in_path, "**/*"), recursive=True)
         return [f for f in files if not os.path.isdir(f)]
 
-    def _get_out_path(self, filepath, to_folder, remove_ext) -> str:
-        filename, relative_dir = self._get_filename_from_path(filepath, remove_ext)
-        out_path = os.path.join(self.files_out_path, relative_dir)
-        if to_folder:
-            out_path = os.path.join(self.files_out_path, relative_dir, filename)
-        return out_path
-
-    def _get_filename_from_path(self, file_path, remove_ext) -> tuple[str]:
-        relative_dir = os.path.dirname(file_path).replace(self.files_in_path, "").lstrip("/").lstrip("\\")
-        filename = os.path.basename(file_path)
+    def _get_out_path(self, filepath: str, extract_to_folder: bool, remove_ext: bool) -> str:
+        relative_dir = os.path.dirname(filepath).replace(self.files_in_path, "").lstrip("/").lstrip("\\")
+        filename = os.path.basename(filepath)
 
         if remove_ext:
             filename = filename.split(".")[0]
 
-        return filename, relative_dir
+        if extract_to_folder is True:
+            out_path = os.path.join(self.files_out_path, relative_dir, filename)
+        else:
+            out_path = os.path.join(self.files_out_path, relative_dir)
+
+        return out_path
 
 
 """

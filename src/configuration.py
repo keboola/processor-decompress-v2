@@ -12,10 +12,9 @@ class Configuration(BaseModel):
     graceful: bool = Field(title="Graceful mode", default=False)
     compression_type: str = Field(title="Compression type", default=None)
     zlib_window_size: int = Field(title="Zlib window size", default=None)
-    extract_to_folder: bool = Field(title="Extract to folder", default=False)
+    extract_to_folder: bool = Field(title="Extract to folder", default=True)
     password_7z: str = Field(title="7z Password", default=None)
     remove_extension: bool = Field(title="Remove extension", default=False)
-    to_folder: bool = Field(title="Extract to folder", default=True)
 
     def __init__(self, **data):
         try:

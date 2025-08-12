@@ -1,9 +1,3 @@
-"""
-Created on 12. 11. 2018
-
-@author: esner
-"""
-
 import unittest
 import mock
 import os
@@ -19,13 +13,13 @@ class TestComponent(unittest.TestCase):
     # set global time to 2010-10-10 - affects functions like datetime.now()
     @freeze_time("2010-10-10")
     # set KBC_DATADIR env to non-existing dir
-    @mock.patch.dict(os.environ, {"KBC_DATADIR": "./non-existing-dir"})
+    @mock.patch.dict(os.environ, {"KBC_DATADIR": "/tmp"})
     def test_run_no_cfg_fails(self):
         with self.assertRaises(ValueError):
             comp = Component()
             comp.run()
 
-    @mock.patch.dict(os.environ, {"KBC_COMPONENTID": "keboola.processor-decompress", "KBC_DATADIR": "/tmp"})
+    @mock.patch.dict(os.environ, {"KBC_DATADIR": "/tmp"})
     @mock.patch.object(
         Component, "configuration", mock.PropertyMock(return_value=mock.Mock(parameters={"zlib_window_size": "1000"}))
     )
@@ -52,21 +46,21 @@ class TestComponent(unittest.TestCase):
             # Clean up the temp file
             os.unlink(temp_file_path)
 
-    @mock.patch.dict(os.environ, {"KBC_COMPONENTID": "keboola.processor-decompress", "KBC_DATADIR": "/tmp"})
+    @mock.patch.dict(os.environ, {"KBC_DATADIR": "/tmp"})
     @mock.patch.object(
         Component, "configuration", mock.PropertyMock(return_value=mock.Mock(parameters={"compression_type": "zip"}))
     )
     def test_decompress_invalid_zip_file(self):
         self._test_invalid_compression_file()
 
-    @mock.patch.dict(os.environ, {"KBC_COMPONENTID": "keboola.processor-decompress", "KBC_DATADIR": "/tmp"})
+    @mock.patch.dict(os.environ, {"KBC_DATADIR": "/tmp"})
     @mock.patch.object(
         Component, "configuration", mock.PropertyMock(return_value=mock.Mock(parameters={"compression_type": "gzip"}))
     )
     def test_decompress_invalid_gzip_file(self):
         self._test_invalid_compression_file()
 
-    @mock.patch.dict(os.environ, {"KBC_COMPONENTID": "keboola.processor-decompress", "KBC_DATADIR": "/tmp"})
+    @mock.patch.dict(os.environ, {"KBC_DATADIR": "/tmp"})
     @mock.patch.object(
         Component, "configuration", mock.PropertyMock(return_value=mock.Mock(parameters={"compression_type": "snappy"}))
     )
