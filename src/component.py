@@ -68,10 +68,9 @@ class Component(ComponentBase):
         filename = os.path.basename(filepath)
         out_path = os.path.join(self.files_out_path, relative_dir)
 
-        if remove_ext:
-            filename = filename.split(".")[0]
-
         if extract_to_folder is True:
+            if remove_ext:
+                filename = filename.split(".")[0]
             out_path = os.path.join(self.files_out_path, relative_dir, filename)
 
         return out_path
