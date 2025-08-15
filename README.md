@@ -40,7 +40,7 @@ Processor is doing it automatically but if this parameter is setuped, the proces
 - **zlib_window_size** - int for determining of wbits value for decompression of zlib/deflate files.
 Default is 15 for zlib and -15 for deflate.
 - **password_7z** - string with password for 7z archives. Default is None
-- **remove_ext** - this parameter only works if the `extract_to_folder` is true. By this parameter you can select if the file extesion
+- **remove_extension** - this parameter only works if the `extract_to_folder` is true. By this parameter you can select if the file extesion
  will be part of the folder name in the output. Default is False
 
 The processor can run without parameters as well thanks to default values.

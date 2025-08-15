@@ -25,7 +25,7 @@ class Component(ComponentBase):
         self.params = Configuration(**self.configuration.parameters)
         self.graceful: bool = self.params.graceful if self.params.graceful is not None else False
         self.compression_type: str = self.params.compression_type if self.params.compression_type else None
-        self.zlib_window_size: str = self.params.zlib_window_size if self.params.zlib_window_size else None
+        self.zlib_window_size: int = self.params.zlib_window_size if self.params.zlib_window_size else None
         self.password: str = self.params.password_7z if self.params.password_7z else None
         self.remove_ext: bool = self.params.remove_extension if self.params.remove_extension is not None else False
         self.extract_to_folder: bool = (
