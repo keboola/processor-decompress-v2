@@ -23,16 +23,12 @@ class Component(ComponentBase):
     def __init__(self):
         super().__init__()
         self.params = Configuration(**self.configuration.parameters)
-        self.graceful: bool = self.params.graceful if self.params.graceful is not None else False
-        self.compression_type: str = self.params.compression_type if self.params.compression_type else None
-        self.zlib_window_size: int = self.params.zlib_window_size if self.params.zlib_window_size else None
-        self.password: str = self.params.password_7z if self.params.password_7z else None
-        self.remove_ext: bool = self.params.remove_extension if self.params.remove_extension is not None else False
-        self.extract_to_folder: bool = (
-            self.params.extract_to_folder
-            if self.params.extract_to_folder is not None
-            else True
-        )
+        self.graceful: bool = self.params.graceful
+        self.compression_type: str = self.params.compression_type
+        self.zlib_window_size: int = self.params.zlib_window_size
+        self.password: str = self.params.password_7z
+        self.remove_ext: bool = self.params.remove_extension
+        self.extract_to_folder: bool = self.params.extract_to_folder
 
     def run(self) -> None:
         """
