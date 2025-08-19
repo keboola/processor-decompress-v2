@@ -38,8 +38,8 @@ Simple processor decompressing files in the `data/in/files` and storing results 
 - **zlib_window_size** - int for determining of wbits value for decompression of zlib/deflate files.
 Default is 15 for zlib and -15 for deflate.
 - **password_7z** - string with password for 7z archives. Default is None
-- **remove_extension** - this parameter only works if the `extract_to_folder` is true. By this parameter you can select if the file extesion
- will be part of the folder name in the output. Default is False
+- **remove_extension** - when `extract_to_folder` is true, by this parameter you can select if the file extesion
+ will be part of the folder name in the output (e.g. `data/in/files/input.zip` will be in output `data/out/files/input/...`). Otherwise the processor leave the extension as part of the output folder name `data/out/files/input.zip/...`.
 
 The processor can run without parameters as well thanks to default values.
 
