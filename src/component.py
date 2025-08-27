@@ -6,7 +6,7 @@ from keboola.component.base import ComponentBase
 from keboola.component.exceptions import UserException
 
 from decompress import Decompressor
-from configuration import UnzipConfiguration, DecompressConfiguration
+from configuration import Configuration
 
 
 class Component(ComponentBase):
@@ -22,44 +22,15 @@ class Component(ComponentBase):
 
     def __init__(self):
         super().__init__()
+        self.params = Configuration(**self.configuration.parameters)
+        self.graceful: bool = self.params.graceful
+        self.compression_type: str = self.params.compression_type
+        self.zlib_window_size: int = self.params.zlib_window_size
+        self.password: str = self.params.password_7z
+        self.remove_ext: bool = self.params.remove_extension
+        self.extract_to_folder: bool = self.params.extract_to_folder
 
-        # Sets parameters based on component ID (kds-team.processor-unzip/keboola.processor-decompress)
-        if self.environment_variables.component_id == "kds-team.processor-unzip":
-            self.params = UnzipConfiguration(**self.configuration.parameters)
-
-            # Indicator for decompress class
-            self.is_unzip = True
-
-            # Parameters for unzip processor
-            self.password = self.params.password_7z if hasattr(self.params, "password_7z") else None
-            self.to_folder = self.params.extract_to_folder if hasattr(self.params, "extract_to_folder") else False
-
-            # Initialize parameters that are not used in unzip processor
-            self.graceful = None
-            self.compression_type = None
-            self.zlib_window_size = None
-
-            # Varibles for enabling default unzip behavior
-            self.remove_ext = True
-
-        else:
-            self.params = DecompressConfiguration(**self.configuration.parameters)
-
-            self.is_unzip = False
-
-            # Parameters for decompress processor
-            self.graceful = self.params.graceful if hasattr(self.params, "graceful") else False
-            self.compression_type = self.params.compression_type if hasattr(self.params, "compression_type") else None
-            self.zlib_window_size = self.params.zlib_window_size if hasattr(self.params, "zlib_window_size") else None
-
-            # Initialize parameters that are not used in decompress processor
-            self.password = None
-
-            # Varibles for enabling default decompress behavior
-            self.remove_ext = False
-            self.to_folder = True
-
-    def run(self):
+    def run(self) -> None:
         """
         Main execution code
         """
@@ -68,12 +39,11 @@ class Component(ComponentBase):
         d = Decompressor(
             password=self.password,
             graceful=self.graceful,
-            zlib_window_size=self.zlib_window_size,
-            is_unzip=self.is_unzip,
+            zlib_window_size=self.zlib_window_size
         )
         try:
             for file in self._get_in_files():
-                file_out_path = self._get_out_path(file, self.to_folder, self.remove_ext)
+                file_out_path = self._get_out_path(file, self.extract_to_folder, self.remove_ext)
 
                 if file.lower().endswith(".manifest"):
                     continue
@@ -89,21 +59,17 @@ class Component(ComponentBase):
         files = glob.glob(os.path.join(self.files_in_path, "**/*"), recursive=True)
         return [f for f in files if not os.path.isdir(f)]
 
-    def _get_out_path(self, filepath, to_folder, remove_ext) -> str:
-        filename, relative_dir = self._get_filename_from_path(filepath, remove_ext)
+    def _get_out_path(self, filepath: str, extract_to_folder: bool, remove_ext: bool) -> str:
+        relative_dir = os.path.dirname(filepath).replace(self.files_in_path, "").lstrip("/").lstrip("\\")
+        filename = os.path.basename(filepath)
         out_path = os.path.join(self.files_out_path, relative_dir)
-        if to_folder:
+
+        if extract_to_folder is True:
+            if remove_ext:
+                filename = filename.split(".")[0]
             out_path = os.path.join(self.files_out_path, relative_dir, filename)
+
         return out_path
-
-    def _get_filename_from_path(self, file_path, remove_ext) -> tuple[str]:
-        relative_dir = os.path.dirname(file_path).replace(self.files_in_path, "").lstrip("/").lstrip("\\")
-        filename = os.path.basename(file_path)
-
-        if remove_ext:
-            filename = filename.split(".")[0]
-
-        return filename, relative_dir
 
 
 """

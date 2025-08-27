@@ -5,7 +5,8 @@
     }
   },
   "parameters": {
-    "extract_to_folder": true
+    "extract_to_folder": true,
+    "remove_extension": true
   },
   "action":"run",
   "authorization": {}

@@ -1,6 +1,6 @@
-# Unzip processor
+# Decompress Processor V2
 
-Simple processor unzipping files in the `data/in/files` and storing results in `data/out/files`.
+Simple processor decompressing files in the `data/in/files` and storing results in `data/out/files`. It combines logic of two older processors `keboola.processor-decompress` and `kds-team.processor-unzip`.
 
 ### Supported file formats:
 - .7z
@@ -15,14 +15,6 @@ Simple processor unzipping files in the `data/in/files` and storing results in `
 - .zip
 - .zlib
 
-**NOTE** The reason for writing this is that the keboola-decompress processor can't handle situations when files in the zipfile
-contain (back)slash characters, e.g. `\filename.xml`
-
-**Table of contents:**
-
-[TOC]
-
-
 
 # Configuration
 
@@ -31,20 +23,25 @@ contain (back)slash characters, e.g. `\filename.xml`
 ```json
 {
     "definition": {
-        "component": "kds-team.processor-unzip"
+        "component": "keboola.processor-decompress-v2"
     },
     "parameters": {
-        "extract_to_folder" : true,
-        "#password_7z" : "password",
-        "graceful": true
+        // parameters are described below
     }
 }
 ```
 
 - **extract_to_folder** - boolean to indicate if zipped folders should be extracted to folders within `data/out/files`
-  or if files within the zipped folder should be added directly to the `data/out/files`
-- **#password_7z** [OPTIONAL] - password for 7zip files.
-- **graceful** - inherited from decompress processor. If `true` processor will continue if encounter a unpacking error or unsupported format, otherwise the processor run fail. Default value is `false`
+  or if files within the zipped folder should be added directly to the `data/out/files`. Default is True
+- **graceful** - If the processor encounters unsupported file format or corupted file, it's run will end with an error. Using this boolean parameter you can disable this behaviour and then the processor just logs a warning.
+- **compression_type** - By default, the processor try to determine the format using autodetection of the file extension. With this parameter you can specify what file format will the processor be working with, which is useful, when the input files don't have file extension.
+- **zlib_window_size** - int for determining of wbits value for decompression of zlib/deflate files.
+Default is 15 for zlib and -15 for deflate.
+- **password_7z** - string with password for 7z archives. Default is None
+- **remove_extension** - when `extract_to_folder` is true, by this parameter you can select if the file extesion
+ will be part of the folder name in the output (e.g. `data/in/files/input.zip` will be in output `data/out/files/input/...`). Otherwise the processor leave the extension as part of the output folder name `data/out/files/input.zip/...`.
+
+The processor can run without parameters as well thanks to default values.
 
 ## Development
 
