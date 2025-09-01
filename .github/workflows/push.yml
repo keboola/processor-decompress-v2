@@ -6,7 +6,7 @@ env:
   KBC_DEVELOPERPORTAL_APP: "keboola.processor-decompress-v2" # replace with your component id
   KBC_DEVELOPERPORTAL_VENDOR: "keboola" # replace with your vendor
   DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
-  KBC_DEVELOPERPORTAL_USERNAME: "kds-team+github"
+  KBC_DEVELOPERPORTAL_USERNAME: "keboola+ComponentFactory_CI"
 
   # repository secrets:
   DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }} # recommended for pushing to ECR
